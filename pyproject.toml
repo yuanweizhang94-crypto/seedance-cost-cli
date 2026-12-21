@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seedance-cost-cli"
+version = "0.1.0"
+description = "Zero-dependency CLI comparing Seedance 2.6, HappyWan (45s), PixVerse V7 (60s), Kling 4.5, Magic MJ, MiniMax-H3, and LJ image2.6 costs against Volcengine and Alibaba Cloud Bailian official reference prices."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [
+    { name = "YWave Open Tools" }
+]
+keywords = [
+    "seedance",
+    "seedance-2-6",
+    "happywan",
+    "pixverse-v7",
+    "kling-4-5",
+    "minimax",
+    "ai-video",
+    "cost-calculator",
+    "volcengine",
+    "bailian",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.scripts]
+seedance-cost = "seedance_cost_cli.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/yuanweizhang94-crypto/seedance-cost-cli"
+Repository = "https://github.com/yuanweizhang94-crypto/seedance-cost-cli"
+"Live Model Catalog" = "https://yw.ljvideo.cn/models"
+"API Documentation" = "https://yw.ljvideo.cn/api-docs"
+"Web Cost Calculator" = "https://yuanweizhang94-crypto.github.io/seedance-2-5-cost-calculator/"
+"API Starter Kit" = "https://github.com/yuanweizhang94-crypto/ywave-seedance-api-starter"
+
+[tool.setuptools.packages.find]
+include = ["seedance_cost_cli*"]
