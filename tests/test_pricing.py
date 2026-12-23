@@ -24,7 +24,8 @@ class PricingMathTest(unittest.TestCase):
         run_m = resolve_model("model-392334768842175204")
 
         q_sec = quote_model(sec_m, duration_s=30, resolution="720P", ref_video=True)
-        q_run = quote_model(run_m, duration_s=30, resolution="720P", ref_video=True)
+        q_run = quote_model(run_m, duration_s=30, resolution="720P", ref_video=False)
+        q_run_ref = quote_model(run_m, duration_s=30, resolution="720P", ref_video=True)
 
         self.assertTrue(q_sec.eligible)
         self.assertEqual(q_sec.total_cost_micro, micro("3.45"))
@@ -32,6 +33,7 @@ class PricingMathTest(unittest.TestCase):
         self.assertAlmostEqual(q_sec.saving_pct or 0.0, (45.30 - 3.45) / 45.30 * 100, places=2)
 
         self.assertTrue(q_run.eligible)
+        self.assertFalse(q_run_ref.eligible)
         self.assertEqual(q_run.total_cost_micro, micro("2.875"))
         self.assertLess(q_run.total_cost_micro or 0, q_sec.total_cost_micro or 0)
 
@@ -84,8 +86,16 @@ class PricingMathTest(unittest.TestCase):
         pix = resolve_model("model-1797423901545409")
         self.assertEqual(quote_model(pix, 60, "480P").total_cost_micro, micro("6.90"))
         self.assertEqual(quote_model(pix, 60, "720P").total_cost_micro, micro("12.42"))
-        self.assertEqual(quote_model(pix, 60, "1080P").total_cost_micro, micro("20.70"))
+        pix_1080 = quote_model(pix, 60, "1080P")
+        self.assertEqual(pix_1080.total_cost_micro, micro("20.70"))
+        self.assertEqual(pix_1080.official_total_micro, micro("54.00"))
+        self.assertAlmostEqual(pix_1080.saving_pct or 0.0, 61.67, places=1)
         self.assertFalse(quote_model(pix, 61, "720P").eligible)
+
+        banana = resolve_model("model-1796815661017002")
+        self.assertEqual(quote_model(banana, None, "1K", runs=1).total_cost_micro, micro("0.345"))
+        self.assertEqual(quote_model(banana, None, "2K", runs=1).total_cost_micro, micro("0.46"))
+        self.assertEqual(quote_model(banana, None, "4K", runs=1).total_cost_micro, micro("0.69"))
 
         kling = resolve_model("model-390902319505469232")
         self.assertEqual(quote_model(kling, 45, "480P").total_cost_micro, micro("8.28"))

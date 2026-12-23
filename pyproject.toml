@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seedance-cost-cli"
-version = "0.1.0"
-description = "Zero-dependency CLI comparing Seedance 2.6, HappyWan (45s), PixVerse V7 (60s), Kling 4.5, Magic MJ, MiniMax-H3, and LJ image2.6 costs against Volcengine and Alibaba Cloud Bailian official reference prices."
+version = "0.1.1"
+description = "Zero-dependency CLI comparing Seedance 2.6, HappyWan (45s), PixVerse V7 (60s), Kling 4.5, Banana 3, Magic MJ, MiniMax-H3, and LJ image2.6 costs against Volcengine and Alibaba Cloud Bailian official reference prices."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"

@@ -3,7 +3,7 @@
 All monetary amounts are stored as exact integer micro-yuan where
 ``1_000_000 == CNY 1.00`` to eliminate floating-point rounding drift.
 
-Public retail prices verified on 2026-12-21 from https://yw.ljvideo.cn/models
+Public retail prices verified on 2026-12-23 from https://yw.ljvideo.cn/models
 (reference docs: https://yw.ljvideo.cn/api-docs). Always re-check live route
 availability and prices before submitting production jobs.
 """
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 MICRO_YUAN = 1_000_000
-PRICE_VERIFIED_DATE = "2026-12-21"
+PRICE_VERIFIED_DATE = "2026-12-23"
 CATALOG_URL = "https://yw.ljvideo.cn/models"
 API_DOCS_URL = "https://yw.ljvideo.cn/api-docs"
 WEB_CALC_URL = "https://yuanweizhang94-crypto.github.io/seedance-2-5-cost-calculator/"
@@ -93,6 +93,13 @@ OFFICIAL_REFERENCES: Dict[str, Dict[str, object]] = {
         },
         "source_note": "480P ¥0.30/s · 720P ¥0.60/s · 1080P ¥1.20/s (45s 720P = ¥27.00)",
     },
+    "pixverse_official": {
+        "label": "PixVerse official 1080P ref",
+        "rates_micro": {
+            "1080P": micro("0.90"),
+        },
+        "source_note": "~¥0.90/s official 1080P (60s 1080P ≈ ¥54.00)",
+    },
 }
 
 
@@ -110,7 +117,7 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         max_duration_s=30,
         supports_ref_video=True,
         official_ref_key="volcengine_seedance",
-        notes="Ref video same price; optimal for 4–24s Flash clips",
+        notes="Ref video same price; >80% off Volcengine ¥1.51/s; optimal for 4–24s Flash clips",
     ),
     ModelRate(
         slug="seedance-2.6-flash-run",
@@ -122,9 +129,9 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         rates_micro={"720P": micro("2.875")},
         min_duration_s=4,
         max_duration_s=30,
-        supports_ref_video=True,
+        supports_ref_video=False,
         official_ref_key="volcengine_seedance",
-        notes="Optimal for 25–30s Flash clips (ties at 25s, cheaper at 26–30s)",
+        notes="No ref video; optimal for 25–30s Flash clips (ties at 25s, cheaper at 26–30s)",
     ),
     ModelRate(
         slug="seedance-2.6-flagship-sec",
@@ -134,11 +141,11 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         media_type="video",
         billing_mode="per_second",
         rates_micro={"720P": micro("0.3335")},
-        min_duration_s=4,
+        min_duration_s=10,
         max_duration_s=30,
-        supports_ref_video=True,
+        supports_ref_video=False,
         official_ref_key="volcengine_seedance",
-        notes="Optimal for short 4–15s Flagship clips",
+        notes="Verify live status before batch jobs (MAINTENANCE on 2026-12-23 check); optimal 10–15s when active",
     ),
     ModelRate(
         slug="seedance-2.6-super-deal",
@@ -152,7 +159,7 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         max_duration_s=30,
         supports_ref_video=True,
         official_ref_key="volcengine_seedance",
-        notes="Cheaper than Flagship per-second at 16–30s",
+        notes="30 ref images + 10 ref videos + 10 ref audios; cheaper than Flagship per-second at >=16s",
     ),
     ModelRate(
         slug="seedance-2.6-flagship-run",
@@ -219,9 +226,9 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         },
         min_duration_s=10,
         max_duration_s=60,
-        supports_ref_video=True,
-        official_ref_key=None,
-        notes="10–60s ultra-long single shot",
+        supports_ref_video=False,
+        official_ref_key="pixverse_official",
+        notes="10–60s single shot; 1080P ¥0.345/s is ~62% below ~¥0.90/s official",
     ),
     # Kling 4.5 (up to 45s single shot)
     ModelRate(
@@ -237,9 +244,9 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         },
         min_duration_s=10,
         max_duration_s=45,
-        supports_ref_video=True,
+        supports_ref_video=False,
         official_ref_key=None,
-        notes="10–45s single shot (480P / 1080P)",
+        notes="10–45s first/last frame; iterate in 480P draft (¥0.184/s) -> render final 1080P (¥0.6325/s)",
     ),
     # MiniMax-H3 fixed storyboard/draft clip
     ModelRate(
@@ -259,6 +266,22 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
     ),
     # Image generation models
     ModelRate(
+        slug="banana-3",
+        name="Banana 3 (香蕉 3, Single image)",
+        family="image",
+        model_id="model-1796815661017002",
+        media_type="image",
+        billing_mode="per_run",
+        rates_micro={
+            "1K": micro("0.345"),
+            "2K": micro("0.46"),
+            "4K": micro("0.69"),
+        },
+        supports_ref_video=False,
+        unit_label="image",
+        notes="High-fidelity image generation with up to 9 reference images (ACTIVE)",
+    ),
+    ModelRate(
         slug="magic-mj",
         name="Magic MJ (4-image grid)",
         family="image",
@@ -271,7 +294,7 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         },
         supports_ref_video=False,
         unit_label="4-image grid",
-        notes="4-image grid output per run",
+        notes="4-image grid output per run (verify live status; MAINTENANCE on 2026-12-23 check)",
     ),
     ModelRate(
         slug="lj-image-2.6",
