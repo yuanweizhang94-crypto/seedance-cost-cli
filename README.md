@@ -1,6 +1,6 @@
 # seedance-cost-cli
 
-> **Global Developers (Outside China):** Need an API key for **Seedance 2.6, Kling 4.5, HappyWan 45s & PixVerse V7 (44 models)** without a China phone number or ICP license? Global accelerated endpoint (`https://api.lingjingcz.com/api/open/v1`), pay-as-you-go from **$15** (USDT / PayPal, no monthly expiry, auto-refund on failed jobs) → **[Get Global API Key Pack](https://ai.gptyw.pro/video-api.html?utm_source=github&utm_medium=readme&utm_campaign=seedance_cli)**
+> **New — No-Login Browser Studio & Global API (40+ Models):** Try **Seedance 2.6, Kling 4.5, Meta Muse Video 2, PixVerse V7 (60s), HappyWan (45s) & 4K Upscaler** directly in your browser (pure English, no China phone, credits never expire, auto-refund on failures) → **[Open YWave Studio](https://studio.imzyw.com/?utm_source=github&utm_medium=readme&utm_campaign=seedance_cli)** · API Base: `https://studio.imzyw.com/api/open/v1` · **[Get Prepaid Key (USDT / PayPal)](https://ai.gptyw.pro/video-api.html?utm_source=github&utm_medium=readme&utm_campaign=seedance_cli)** · **[Z2U Storefront (Card / Global Wallets)](https://www.z2u.com/shop/ywshop)**
 
 Zero-dependency Python CLI for estimating and comparing AI video & image generation costs across **Seedance 2.6**, **HappyWan (Wan 4.0, up to 45s)**, **PixVerse V7 (up to 60s)**, **Kling 4.5 (up to 45s)**, **MiniMax-H3**, **Banana 3 (`香蕉 3`)**, **Magic MJ**, and **LJ image2.6** against official **Volcengine** and **Alibaba Cloud Bailian** reference rates.
 
