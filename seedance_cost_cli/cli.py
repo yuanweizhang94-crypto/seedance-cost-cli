@@ -11,9 +11,13 @@ from . import __version__
 from .pricing import (
     API_DOCS_URL,
     CATALOG_URL,
+    GLOBAL_API_BASE,
+    GLOBAL_API_URL,
+    GLOBAL_STUDIO_URL,
     OFFICIAL_REFERENCES,
     PRICE_VERIFIED_DATE,
     WEB_CALC_URL,
+    Z2U_ESCROW_URL,
     BreakevenPoint,
     ModelRate,
     QuoteResult,
@@ -76,6 +80,10 @@ def _format_compare(
                 "ref_video": ref_video,
             },
             "sources": {
+                "global_studio": GLOBAL_STUDIO_URL,
+                "global_api_key": GLOBAL_API_URL,
+                "global_api_base": GLOBAL_API_BASE,
+                "z2u_escrow": Z2U_ESCROW_URL,
                 "catalog": CATALOG_URL,
                 "api_docs": API_DOCS_URL,
                 "web_calculator": WEB_CALC_URL,
@@ -109,7 +117,7 @@ def _format_compare(
         f"AI Video Cost Comparison — {duration_s}s @ {resolution.upper()} × {runs} run(s) "
         f"({ref_tag}) [verified {PRICE_VERIFIED_DATE}]"
     )
-    footer = f"\nLive catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
+    footer = f"\nGlobal Studio: https://studio.imzyw.com | Live catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
     if fmt == "markdown":
         return f"### {title}\n\n{_render_markdown(headers, rows, aligns)}\n{footer}"
     return f"{title}\n\n{_render_table(headers, rows, aligns)}\n{footer}"
@@ -163,7 +171,7 @@ def _format_list(models: List[ModelRate], fmt: str) -> str:
         rows.append([m.slug, m.name, m.model_id, rng, ref_str, rates_str])
 
     title = f"Verified Public Retail Catalog ({PRICE_VERIFIED_DATE}, 1 Credit = ¥1 CNY)"
-    footer = f"\nLive catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
+    footer = f"\nGlobal Studio: https://studio.imzyw.com | Live catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
     if fmt == "markdown":
         return f"### {title}\n\n{_render_markdown(headers, rows)}\n{footer}"
     return f"{title}\n\n{_render_table(headers, rows)}\n{footer}"
@@ -202,7 +210,7 @@ def _format_breakevens(points: List[BreakevenPoint], fmt: str) -> str:
         )
 
     title = f"Per-Second vs Per-Run Breakeven Durations [verified {PRICE_VERIFIED_DATE}]"
-    footer = f"\nLive catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
+    footer = f"\nGlobal Studio: https://studio.imzyw.com | Live catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
     if fmt == "markdown":
         return f"### {title}\n\n{_render_markdown(headers, rows, aligns)}\n{footer}"
     return f"{title}\n\n{_render_table(headers, rows, aligns)}\n{footer}"
@@ -283,7 +291,7 @@ def _format_matrix(durations: Sequence[int], resolution: str, fmt: str) -> str:
         rows.append(row)
 
     title = f"Cost Matrix @ {resolution.upper()} (CNY per clip) [verified {PRICE_VERIFIED_DATE}]"
-    footer = f"\nLive catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
+    footer = f"\nGlobal Studio: https://studio.imzyw.com | Live catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
     if fmt == "markdown":
         return f"### {title}\n\n{_render_markdown(headers, rows, aligns)}\n{footer}"
     return f"{title}\n\n{_render_table(headers, rows, aligns)}\n{footer}"
@@ -293,8 +301,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="seedance-cost",
         description=(
-            "Compare AI video & image costs (Seedance 2.6, HappyWan 45s, PixVerse V7 60s, "
-            "Kling 4.5, MiniMax-H3, Magic MJ, LJ image2.6) vs Volcengine & Alibaba Cloud Bailian."
+            "Compare AI video & image costs (Seedance 2.6 from $0.02/s, Meta Muse Video 2 30s Native Audio ~$0.37 / ¥1.90, "
+            "HappyWan 45s, PixVerse V7 60s, Kling 4.5, Banana 3, LJ image2.6) vs fal.ai, BytePlus, Volcengine & Bailian."
         ),
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -304,13 +312,13 @@ def _build_parser() -> argparse.ArgumentParser:
     # compare (default when no subcommand is provided)
     p_cmp = sub.add_parser("compare", help="Compare video models for a duration and resolution")
     p_cmp.add_argument("-d", "--duration", type=int, default=30, help="Clip duration in seconds (default: 30)")
-    p_cmp.add_argument("-r", "--resolution", default="720P", help="Resolution: 480P, 720P, 768P, 1080P (default: 720P)")
+    p_cmp.add_argument("-r", "--resolution", default="720P", help="Resolution: 480P, 720P, 1080P (default: 720P)")
     p_cmp.add_argument("-n", "--runs", type=int, default=1, help="Number of clips/runs (default: 1)")
     p_cmp.add_argument("--ref-video", action="store_true", help="Exclude routes that do not support reference video input")
     p_cmp.add_argument(
         "-f", "--family",
         default="all",
-        choices=["all", "seedance", "happywan", "pixverse", "kling", "minimax"],
+        choices=["all", "seedance", "muse", "happywan", "pixverse", "kling"],
         help="Filter by model family",
     )
     p_cmp.add_argument("--eligible-only", action="store_true", help="Hide ineligible routes")
@@ -321,7 +329,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_list.add_argument(
         "-f", "--family",
         default="all",
-        choices=["all", "seedance", "happywan", "pixverse", "kling", "minimax", "image"],
+        choices=["all", "seedance", "muse", "happywan", "pixverse", "kling", "image"],
         help="Filter by model family",
     )
     p_list.add_argument("--format", choices=["table", "markdown", "json"], default="table", help="Output format")

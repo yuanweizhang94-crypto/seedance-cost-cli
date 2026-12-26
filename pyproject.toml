@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seedance-cost-cli"
-version = "0.1.1"
-description = "Zero-dependency CLI comparing Seedance 2.6, HappyWan (45s), PixVerse V7 (60s), Kling 4.5, Banana 3, Magic MJ, MiniMax-H3, and LJ image2.6 costs against Volcengine and Alibaba Cloud Bailian official reference prices."
+version = "0.2.0"
+description = "Zero-dependency CLI comparing Seedance 2.6 ($0.02/s, save 85%+ vs fal.ai & BytePlus), Meta Muse Video 2 (30s Native Audio ~$0.37 / ¥1.90), PixVerse V7 (60s), HappyWan (45s), Kling 4.5, Banana 3 & LJ image2.6 against official cloud benchmarks."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
@@ -15,10 +15,12 @@ authors = [
 keywords = [
     "seedance",
     "seedance-2-6",
+    "meta-muse-video-2",
+    "muse-video-2",
     "happywan",
     "pixverse-v7",
     "kling-4-5",
-    "minimax",
+    "fal-ai",
     "ai-video",
     "cost-calculator",
     "volcengine",
@@ -48,8 +50,10 @@ seedance-cost = "seedance_cost_cli.cli:main"
 [project.urls]
 Homepage = "https://github.com/yuanweizhang94-crypto/seedance-cost-cli"
 Repository = "https://github.com/yuanweizhang94-crypto/seedance-cost-cli"
-"Live Model Catalog" = "https://yw.ljvideo.cn/models"
-"API Documentation" = "https://yw.ljvideo.cn/api-docs"
+"Global Web Studio" = "https://studio.imzyw.com/?utm_source=github&utm_medium=pyproject&utm_campaign=seedance-cost-cli"
+"Global API Key & Benchmark" = "https://ai.gptyw.pro/video-api.html?utm_source=github&utm_medium=pyproject&utm_campaign=seedance-cost-cli"
+"Z2U Escrow Store" = "https://www.z2u.com/shop/ywshop"
+"CN Video Store" = "https://ai.gptyw.pro/video.html?utm_source=github&utm_medium=pyproject&utm_campaign=seedance-cost-cli"
 "Web Cost Calculator" = "https://yuanweizhang94-crypto.github.io/seedance-2-5-cost-calculator/"
 "API Starter Kit" = "https://github.com/yuanweizhang94-crypto/ywave-seedance-api-starter"
 
