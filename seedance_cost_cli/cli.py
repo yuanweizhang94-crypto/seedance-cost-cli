@@ -9,13 +9,15 @@ from typing import List, Optional, Sequence
 
 from . import __version__
 from .pricing import (
-    API_DOCS_URL,
-    CATALOG_URL,
+    ENGLISH_TUTORIALS_URL,
     GLOBAL_API_BASE,
     GLOBAL_API_URL,
     GLOBAL_STUDIO_URL,
     OFFICIAL_REFERENCES,
+    PACKS,
     PRICE_VERIFIED_DATE,
+    PUBLIC_MODELS_URL,
+    TELEGRAM_BOT_URL,
     WEB_CALC_URL,
     Z2U_ESCROW_URL,
     BreakevenPoint,
@@ -23,7 +25,8 @@ from .pricing import (
     QuoteResult,
     calculate_breakevens,
     compare_models,
-    format_cny,
+    format_credits,
+    format_usd,
     get_models,
     quote_model,
     resolve_model,
@@ -68,11 +71,13 @@ def _format_compare(
     resolution: str,
     runs: int,
     ref_video: bool,
+    pack: str,
     fmt: str,
 ) -> str:
     if fmt == "json":
         payload = {
             "price_verified_date": PRICE_VERIFIED_DATE,
+            "pack": {"key": pack, **PACKS[pack]},
             "query": {
                 "duration_s": duration_s,
                 "resolution": resolution.upper(),
@@ -81,43 +86,46 @@ def _format_compare(
             },
             "sources": {
                 "global_studio": GLOBAL_STUDIO_URL,
-                "global_api_key": GLOBAL_API_URL,
                 "global_api_base": GLOBAL_API_BASE,
+                "public_models_health": PUBLIC_MODELS_URL,
+                "telegram_bot": TELEGRAM_BOT_URL,
+                "global_api_guide": GLOBAL_API_URL,
+                "english_tutorials": ENGLISH_TUTORIALS_URL,
                 "z2u_escrow": Z2U_ESCROW_URL,
-                "catalog": CATALOG_URL,
-                "api_docs": API_DOCS_URL,
                 "web_calculator": WEB_CALC_URL,
             },
             "results": [q.to_dict() for q in quotes],
         }
         return json.dumps(payload, ensure_ascii=False, indent=2)
 
-    headers = ["Model", "Model ID", "Billing", "Total CNY", "Official Ref", "Saving", "Status / Notes"]
-    aligns = ["left", "left", "left", "right", "right", "right", "left"]
+    headers = ["Model", "Model ID", "Billing", "Credits", "Approx USD", "Benchmark", "Saving", "Stability / Status"]
+    aligns = ["left", "left", "left", "right", "right", "right", "right", "left"]
     rows: List[List[str]] = []
     cheapest = next((q for q in quotes if q.eligible), None)
     for q in quotes:
-        billing = "per-sec" if q.model.billing_mode == "per_second" else "per-run"
+        billing = "per-sec" if q.model.billing_mode == "per_second" else "flat"
         if q.eligible:
-            total_str = format_cny(q.total_cost_micro)
-            off_str = format_cny(q.official_total_micro) if q.official_total_micro is not None else "—"
+            cr_str = format_credits(q.total_cost_micro)
+            usd_str = format_usd(q.total_usd_micro)
+            bench_str = format_usd(q.official_total_usd_micro) if q.official_total_usd_micro is not None else "—"
             save_str = f"{q.saving_pct:.1f}%" if q.saving_pct is not None else "—"
-            status = "LOWEST" if q is cheapest else "OK"
-            if not q.model.supports_ref_video:
-                status += " (no ref video)"
+            prefix = "LOWEST · " if q is cheapest else ""
+            ref_note = " (no ref vid)" if not q.model.supports_ref_video else ""
+            status = f"{prefix}{q.model.status_note}{ref_note}"
         else:
-            total_str = "—"
-            off_str = "—"
-            save_str = "—"
+            cr_str = usd_str = bench_str = save_str = "—"
             status = f"N/A: {q.reason}"
-        rows.append([q.model.name, q.model.model_id, billing, total_str, off_str, save_str, status])
+        rows.append([q.model.name, q.model.model_id, billing, cr_str, usd_str, bench_str, save_str, status])
 
     ref_tag = "with ref video" if ref_video else "no ref video"
     title = (
-        f"AI Video Cost Comparison — {duration_s}s @ {resolution.upper()} × {runs} run(s) "
-        f"({ref_tag}) [verified {PRICE_VERIFIED_DATE}]"
+        f"AI Video API Cost Comparison — {duration_s}s @ {resolution.upper()} × {runs} run(s) "
+        f"({ref_tag}, {PACKS[pack]['label']}) [synced {PRICE_VERIFIED_DATE}]"
     )
-    footer = f"\nGlobal Studio: https://studio.imzyw.com | Live catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
+    footer = (
+        f"\nStudio (EN/RU): https://studio.imzyw.com | Live health API: {PUBLIC_MODELS_URL}\n"
+        f"API base: {GLOBAL_API_BASE} | USDT +5% Bonus: {TELEGRAM_BOT_URL} | Escrow: {Z2U_ESCROW_URL}"
+    )
     if fmt == "markdown":
         return f"### {title}\n\n{_render_markdown(headers, rows, aligns)}\n{footer}"
     return f"{title}\n\n{_render_table(headers, rows, aligns)}\n{footer}"
@@ -127,11 +135,9 @@ def _format_list(models: List[ModelRate], fmt: str) -> str:
     if fmt == "json":
         payload = {
             "price_verified_date": PRICE_VERIFIED_DATE,
+            "packs": PACKS,
             "official_references": {
-                k: {
-                    "label": v["label"],
-                    "source_note": v["source_note"],
-                }
+                k: {"label": v["label"], "source_note": v["source_note"]}
                 for k, v in OFFICIAL_REFERENCES.items()
             },
             "models": [
@@ -142,36 +148,36 @@ def _format_list(models: List[ModelRate], fmt: str) -> str:
                     "model_id": m.model_id,
                     "media_type": m.media_type,
                     "billing_mode": m.billing_mode,
-                    "duration_range_s": [m.min_duration_s, m.max_duration_s]
-                    if m.media_type == "video"
-                    else None,
+                    "status_note": m.status_note,
+                    "volatile_pool": m.volatile_pool,
+                    "duration_range_s": [m.min_duration_s, m.max_duration_s] if m.media_type == "video" else None,
                     "supports_ref_video": m.supports_ref_video,
-                    "rates_cny": {r: v / 1_000_000 for r, v in m.rates_micro.items()},
+                    "rates_credits": {r: v / 1_000_000 for r, v in m.rates_micro.items()},
                     "unit_label": m.unit_label,
                     "notes": m.notes,
                 }
                 for m in models
             ],
-            "catalog_url": CATALOG_URL,
-            "api_docs_url": API_DOCS_URL,
+            "public_models_url": PUBLIC_MODELS_URL,
+            "global_api_base": GLOBAL_API_BASE,
         }
         return json.dumps(payload, ensure_ascii=False, indent=2)
 
-    headers = ["Slug", "Name", "Model ID", "Range", "Ref Video", "Rates (CNY)"]
+    headers = ["Slug", "Name", "Model ID", "Range", "Ref Video", "Credit Rates", "Stability"]
     rows: List[List[str]] = []
     for m in models:
-        unit = "/s" if m.billing_mode == "per_second" else ("/grid" if m.unit_label == "4-image grid" else "/run")
-        rates_str = ", ".join(f"{r} {format_cny(v)}{unit}" for r, v in m.rates_micro.items())
+        unit = "/s" if m.billing_mode == "per_second" else ("/img" if m.media_type == "image" else "/clip")
+        rates_str = ", ".join(f"{r} {format_credits(v)}{unit}" for r, v in m.rates_micro.items())
         if m.media_type == "video":
-            rng = f"{m.min_duration_s}–{m.max_duration_s}s" if m.min_duration_s != m.max_duration_s else f"{m.min_duration_s}s"
+            rng = f"{m.min_duration_s}–{m.max_duration_s}s"
             ref_str = "yes" if m.supports_ref_video else "no"
         else:
             rng = m.unit_label
             ref_str = "n/a"
-        rows.append([m.slug, m.name, m.model_id, rng, ref_str, rates_str])
+        rows.append([m.slug, m.name, m.model_id, rng, ref_str, rates_str, m.status_note])
 
-    title = f"Verified Public Retail Catalog ({PRICE_VERIFIED_DATE}, 1 Credit = ¥1 CNY)"
-    footer = f"\nGlobal Studio: https://studio.imzyw.com | Live catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
+    title = f"Verified Live YWave Credit Catalog ({PRICE_VERIFIED_DATE}, Studio Pack $89/480 cr = $0.1854/cr)"
+    footer = f"\nLive health JSON: {PUBLIC_MODELS_URL} | API base: {GLOBAL_API_BASE}"
     if fmt == "markdown":
         return f"### {title}\n\n{_render_markdown(headers, rows)}\n{footer}"
     return f"{title}\n\n{_render_table(headers, rows)}\n{footer}"
@@ -183,14 +189,14 @@ def _format_breakevens(points: List[BreakevenPoint], fmt: str) -> str:
             {
                 "price_verified_date": PRICE_VERIFIED_DATE,
                 "breakevens": [p.to_dict() for p in points],
-                "catalog_url": CATALOG_URL,
-                "api_docs_url": API_DOCS_URL,
+                "public_models_url": PUBLIC_MODELS_URL,
+                "global_api_base": GLOBAL_API_BASE,
             },
             ensure_ascii=False,
             indent=2,
         )
 
-    headers = ["Pair", "Res", "Per-Second", "Per-Run", "Tie (s)", "Switch Window", "Ref Constraint"]
+    headers = ["Pair", "Res", "Per-Sec", "Flat Rate", "Tie (s)", "Switch Window", "Ref Constraint"]
     aligns = ["left", "left", "right", "right", "right", "left", "left"]
     rows: List[List[str]] = []
     for p in points:
@@ -201,16 +207,16 @@ def _format_breakevens(points: List[BreakevenPoint], fmt: str) -> str:
             [
                 pair,
                 p.resolution,
-                f"{format_cny(p.per_second_rate_micro)}/s",
-                f"{format_cny(p.per_run_rate_micro)}/run",
+                f"{format_credits(p.per_second_rate_micro)}/s",
+                f"{format_credits(p.per_run_rate_micro)}/clip",
                 f"{p.exact_tie_s:.2f}",
                 switch,
                 constraint,
             ]
         )
 
-    title = f"Per-Second vs Per-Run Breakeven Durations [verified {PRICE_VERIFIED_DATE}]"
-    footer = f"\nGlobal Studio: https://studio.imzyw.com | Live catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
+    title = f"Per-Second vs Flat-Rate Breakeven Durations [synced {PRICE_VERIFIED_DATE}]"
+    footer = f"\nLive health JSON: {PUBLIC_MODELS_URL} | API base: {GLOBAL_API_BASE}"
     if fmt == "markdown":
         return f"### {title}\n\n{_render_markdown(headers, rows, aligns)}\n{footer}"
     return f"{title}\n\n{_render_table(headers, rows, aligns)}\n{footer}"
@@ -222,8 +228,8 @@ def _format_quote(q: QuoteResult, fmt: str) -> str:
             {
                 "price_verified_date": PRICE_VERIFIED_DATE,
                 "quote": q.to_dict(),
-                "catalog_url": CATALOG_URL,
-                "api_docs_url": API_DOCS_URL,
+                "public_models_url": PUBLIC_MODELS_URL,
+                "global_api_base": GLOBAL_API_BASE,
             },
             ensure_ascii=False,
             indent=2,
@@ -232,29 +238,22 @@ def _format_quote(q: QuoteResult, fmt: str) -> str:
         return f"{q.model.name} ({q.model.model_id}): INELIGIBLE — {q.reason}"
     lines = [
         f"Model:     {q.model.name} ({q.model.model_id})",
+        f"Stability: {q.model.status_note}" + (" [volatile flash pool]" if q.model.volatile_pool else ""),
         f"Spec:      {q.resolution}" + (f", {q.duration_s}s" if q.duration_s else f", {q.model.unit_label}") + f", ×{q.runs} run(s)",
-        f"Unit Cost: {format_cny(q.unit_cost_micro)}",
-        f"Total:     {format_cny(q.total_cost_micro)}",
+        f"Unit:      {format_credits(q.unit_cost_micro)}",
+        f"Total:     {format_credits(q.total_cost_micro)} (~{format_usd(q.total_usd_micro)} @ {PACKS[q.pack]['label']})",
     ]
-    if q.official_total_micro is not None and q.saving_micro is not None and q.saving_pct is not None:
-        lines.append(
-            f"Official:  {format_cny(q.official_total_micro)} ({q.official_label})"
-        )
-        lines.append(
-            f"Saving:    {format_cny(q.saving_micro)} ({q.saving_pct:.1f}%)"
-        )
+    if q.official_total_usd_micro is not None and q.saving_usd_micro is not None and q.saving_pct is not None:
+        lines.append(f"Benchmark: {format_usd(q.official_total_usd_micro)} ({q.official_label})")
+        lines.append(f"Saving:    {format_usd(q.saving_usd_micro)} ({q.saving_pct:.1f}%)")
     if q.model.notes:
         lines.append(f"Notes:     {q.model.notes}")
-    lines.append(f"Docs:      {API_DOCS_URL}")
+    lines.append(f"API Base:  {GLOBAL_API_BASE}")
     return "\n".join(lines)
 
 
 def _format_matrix(durations: Sequence[int], resolution: str, fmt: str) -> str:
-    models = [
-        m
-        for m in get_models(media_type="video")
-        if resolution.upper() in m.rates_micro
-    ]
+    models = [m for m in get_models(media_type="video") if resolution.upper() in m.rates_micro]
     if fmt == "json":
         data = {
             "price_verified_date": PRICE_VERIFIED_DATE,
@@ -265,7 +264,7 @@ def _format_matrix(durations: Sequence[int], resolution: str, fmt: str) -> str:
                     "slug": m.slug,
                     "name": m.name,
                     "model_id": m.model_id,
-                    "costs_cny": {
+                    "costs_credits": {
                         f"{d}s": (
                             round(q.total_cost_micro / 1_000_000, 6)
                             if (q := quote_model(m, duration_s=d, resolution=resolution)).eligible
@@ -287,11 +286,11 @@ def _format_matrix(durations: Sequence[int], resolution: str, fmt: str) -> str:
         row = [m.name, m.model_id]
         for d in durations:
             q = quote_model(m, duration_s=d, resolution=resolution)
-            row.append(format_cny(q.total_cost_micro) if q.eligible else "—")
+            row.append(format_credits(q.total_cost_micro) if q.eligible else "—")
         rows.append(row)
 
-    title = f"Cost Matrix @ {resolution.upper()} (CNY per clip) [verified {PRICE_VERIFIED_DATE}]"
-    footer = f"\nGlobal Studio: https://studio.imzyw.com | Live catalog: {CATALOG_URL} | API docs: {API_DOCS_URL}"
+    title = f"Credit Cost Matrix @ {resolution.upper()} (per clip) [synced {PRICE_VERIFIED_DATE}]"
+    footer = f"\nLive health JSON: {PUBLIC_MODELS_URL} | API base: {GLOBAL_API_BASE}"
     if fmt == "markdown":
         return f"### {title}\n\n{_render_markdown(headers, rows, aligns)}\n{footer}"
     return f"{title}\n\n{_render_table(headers, rows, aligns)}\n{footer}"
@@ -301,53 +300,51 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="seedance-cost",
         description=(
-            "Compare AI video & image costs (Seedance 2.6 from $0.02/s, Meta Muse Video 2 30s Native Audio ~$0.37 / ¥1.90, "
-            "HappyWan 45s, PixVerse V7 60s, Kling 4.5, Banana 3, LJ image2.6) vs fal.ai, BytePlus, Volcengine & Bailian."
+            "Compare live YWave AI video & image credit costs (Seedance 2.6 Flash $0.037–$0.044/s, "
+            "HappyWan Promo & Per-Sec, PixVerse V7 60s, Kling 4.5, YW Image 2.6 Fast, Nano Banana 3) "
+            "vs Western API benchmarks."
         ),
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
 
     sub = parser.add_subparsers(dest="command")
 
-    # compare (default when no subcommand is provided)
     p_cmp = sub.add_parser("compare", help="Compare video models for a duration and resolution")
     p_cmp.add_argument("-d", "--duration", type=int, default=30, help="Clip duration in seconds (default: 30)")
     p_cmp.add_argument("-r", "--resolution", default="720P", help="Resolution: 480P, 720P, 1080P (default: 720P)")
     p_cmp.add_argument("-n", "--runs", type=int, default=1, help="Number of clips/runs (default: 1)")
-    p_cmp.add_argument("--ref-video", action="store_true", help="Exclude routes that do not support reference video input")
+    p_cmp.add_argument("--pack", choices=["studio", "creator", "starter"], default="studio", help="Prepaid credit pack")
+    p_cmp.add_argument("--ref-video", action="store_true", help="Exclude routes without reference video support")
     p_cmp.add_argument(
         "-f", "--family",
         default="all",
-        choices=["all", "seedance", "muse", "happywan", "pixverse", "kling"],
+        choices=["all", "seedance", "happywan", "pixverse", "kling"],
         help="Filter by model family",
     )
     p_cmp.add_argument("--eligible-only", action="store_true", help="Hide ineligible routes")
     p_cmp.add_argument("--format", choices=["table", "markdown", "json"], default="table", help="Output format")
 
-    # list
-    p_list = sub.add_parser("list", help="List all verified video & image models and rates")
+    p_list = sub.add_parser("list", help="List all verified video & image models and credit rates")
     p_list.add_argument(
         "-f", "--family",
         default="all",
-        choices=["all", "seedance", "muse", "happywan", "pixverse", "kling", "image"],
+        choices=["all", "seedance", "happywan", "pixverse", "kling", "image"],
         help="Filter by model family",
     )
     p_list.add_argument("--format", choices=["table", "markdown", "json"], default="table", help="Output format")
 
-    # breakeven
-    p_be = sub.add_parser("breakeven", help="Show per-second vs per-run breakeven durations")
+    p_be = sub.add_parser("breakeven", help="Show per-second vs flat-rate breakeven durations")
     p_be.add_argument("--format", choices=["table", "markdown", "json"], default="table", help="Output format")
 
-    # quote
     p_q = sub.add_parser("quote", help="Quote a single video or image model by slug or model ID")
-    p_q.add_argument("model", help="Model slug (e.g. happywan-run, magic-mj) or live model ID")
+    p_q.add_argument("model", help="Model slug (e.g. happywan-promo-flat, nano-banana-3) or live model ID")
     p_q.add_argument("-d", "--duration", type=int, default=30, help="Duration in seconds for video models")
     p_q.add_argument("-r", "--resolution", default="720P", help="Resolution (e.g. 480P, 720P, 1080P, 1K, 2K, 4K)")
     p_q.add_argument("-n", "--runs", type=int, default=1, help="Number of runs/images")
+    p_q.add_argument("--pack", choices=["studio", "creator", "starter"], default="studio", help="Prepaid credit pack")
     p_q.add_argument("--ref-video", action="store_true", help="Require reference video support")
     p_q.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
 
-    # matrix
     p_mx = sub.add_parser("matrix", help="Print a duration cost matrix across video models")
     p_mx.add_argument("-r", "--resolution", default="720P", help="Resolution (default: 720P)")
     p_mx.add_argument(
@@ -363,8 +360,6 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = _build_parser()
     raw_args = list(argv) if argv is not None else sys.argv[1:]
-
-    # Default to `compare` when user runs `python3 -m seedance_cost_cli` with no subcommand
     if not raw_args:
         raw_args = ["compare"]
 
@@ -379,6 +374,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 ref_video=args.ref_video,
                 family=args.family,
                 eligible_only=args.eligible_only,
+                pack=args.pack,
             )
             print(
                 _format_compare(
@@ -387,6 +383,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     resolution=args.resolution,
                     runs=args.runs,
                     ref_video=args.ref_video,
+                    pack=args.pack,
                     fmt=args.format,
                 )
             )
@@ -410,6 +407,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 resolution=args.resolution,
                 runs=args.runs,
                 ref_video=args.ref_video,
+                pack=args.pack,
             )
             print(_format_quote(q, fmt=args.format))
             return 0 if q.eligible else 2
