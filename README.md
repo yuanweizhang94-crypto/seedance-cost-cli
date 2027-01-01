@@ -16,6 +16,8 @@ Zero-dependency Python CLI synced **2027-01-01** directly with live **`https://s
 > - 🧮 **Interactive Web Cost Calculator (Zero Install · Same-Model vs fal.ai / GenMagic / PoYo / WaveSpeed)**: <https://studio.imzyw.com/tools/seedance-cost-calculator>
 > - 🛠️ **Free Browser AI Video Tools (Prompt Studio · TikTok/Shorts Safe-Zone · SRT Storyboard)**: <https://studio.imzyw.com/tools>
 > - 📋 **2027 Audited Global Pricing Benchmark (Native on studio.imzyw.com)**: <https://studio.imzyw.com/compare/seedance-2-6-pricing>
+> - 📌 **Dedicated Single-Model Flat Pricing Pages**: [Seedance 2.6 30s Flat ($1.48–$1.75)](https://studio.imzyw.com/models/seedance-2-6-30s-flat-rate) · [HappyWan 45s Flat ($1.38–$2.23)](https://studio.imzyw.com/models/happywan-45s-flat-rate) · [Kling 4.5 PAYG](https://studio.imzyw.com/models/kling-4-5-pay-as-you-go) · [MAGI 2.5 1080P ($1.24)](https://studio.imzyw.com/models/magi-2-5-1080p-flat-rate)
+> - 🇨🇳 **China Domestic Portal (CN · ¥10起充 · 一口价与剪映草稿)**: <https://video.imzyw.com/>
 > - ⚡ **REST API**: `https://studio.imzyw.com/api/open/v1` · **16-Tool Hosted MCP**: `https://studio.imzyw.com/api/mcp` · **Live 12h Health**: `https://studio.imzyw.com/api/public/models`
 > - 🤖 **24/7 5-Chain USDT Key Delivery (`+5% Bonus Credits`)**: <https://t.me/YWaveStudioBot>
 
