@@ -2,9 +2,10 @@
 
 All credit amounts are stored as exact integer micro-credits where
 ``1_000_000 == 1.00 Credit``. USD equivalents are computed from the selected
-prepaid pack rate (default Studio Volume Pack: ``$89 / 480 Credits ≈ $0.1854/cr``).
+prepaid pack rate (default Studio Volume Pack: ``$89 / 480 Credits ≈ $0.1854/cr``;
+with 5-chain USDT +5% bonus: ``$89 / 504 Credits ≈ $0.1766/cr``).
 
-Synced on 2026-12-28 directly from https://studio.imzyw.com/api/public/models
+Synced on 2027-01-01 directly from https://studio.imzyw.com/api/public/models
 (includes live 12-hour success rate, average render time, and stability tags).
 """
 
@@ -15,12 +16,14 @@ from typing import Dict, List, Optional, Tuple
 
 MICRO_CREDIT = 1_000_000
 MICRO_USD = 1_000_000
-PRICE_VERIFIED_DATE = "2026-12-28"
+PRICE_VERIFIED_DATE = "2027-01-01"
 
+BENCHMARK_GUIDE_URL = "https://gpt.imzyw.com/guides/seedance-2-6-api-pricing-2027-genmagic-poyo-fal-ai-vs-ywave.html"
 GLOBAL_STUDIO_URL = "https://studio.imzyw.com/?utm_source=github&utm_medium=cli&utm_campaign=seedance-cost-cli"
-GLOBAL_API_URL = "https://ai.gptyw.pro/video-api.html?utm_source=github&utm_medium=cli&utm_campaign=seedance-cost-cli"
+GLOBAL_API_URL = BENCHMARK_GUIDE_URL
 GLOBAL_API_BASE = "https://studio.imzyw.com/api/open/v1"
 PUBLIC_MODELS_URL = "https://studio.imzyw.com/api/public/models"
+HOSTED_MCP_URL = "https://studio.imzyw.com/api/mcp"
 TELEGRAM_BOT_URL = "https://t.me/YWaveStudioBot"
 ENGLISH_TUTORIALS_URL = "https://gpt.imzyw.com/?utm_source=github&utm_medium=cli&utm_campaign=seedance-cost-cli"
 Z2U_ESCROW_URL = "https://www.z2u.com/shop/ywshop"
@@ -29,9 +32,11 @@ STARTER_REPO_URL = "https://github.com/yuanweizhang94-crypto/ywave-seedance-api-
 
 # Prepaid Credit Packs (never expire, no +86 phone, no monthly subscription, failed jobs 100% auto-refunded).
 PACKS: Dict[str, Dict[str, object]] = {
+    "trial": {"label": "$5 Trial Pack ($5 / 24 cr Card via Creem)", "price_usd": 5, "credits": 24, "usd_per_credit_micro": 208_333},
     "starter": {"label": "Starter Pack ($15 / 75 cr)", "price_usd": 15, "credits": 75, "usd_per_credit_micro": 200_000},
     "creator": {"label": "Creator Pack ($39 / 200 cr)", "price_usd": 39, "credits": 200, "usd_per_credit_micro": 195_000},
-    "studio": {"label": "Studio Volume Pack ($89 / 480 cr)", "price_usd": 89, "credits": 480, "usd_per_credit_micro": 185_417},
+    "studio": {"label": "Studio Volume Pack ($89 / 480 cr Card)", "price_usd": 89, "credits": 480, "usd_per_credit_micro": 185_417},
+    "studio_usdt": {"label": "Studio Volume Pack USDT +5% ($89 / 504 cr)", "price_usd": 89, "credits": 504, "usd_per_credit_micro": 176_587},
 }
 STUDIO_USD_PER_CREDIT_MICRO = int(PACKS["studio"]["usd_per_credit_micro"])
 
@@ -59,7 +64,7 @@ def credits_to_usd_micro(credits_micro: int, pack: str = "studio") -> int:
 
 
 def format_credits(amount_micro: Optional[int], decimals: int = 4, trim: bool = True) -> str:
-    """Format an integer micro-credit value (e.g. '6.00 cr', '4.60 cr', '0.1553 cr')."""
+    """Format an integer micro-credit value (e.g. '5.60 cr', '8.40 cr', '0.1755 cr')."""
     if amount_micro is None:
         return "—"
     sign = "-" if amount_micro < 0 else ""
@@ -109,24 +114,24 @@ class ModelRate:
     unit_label: str = "clip"
 
 
-# Western / overseas cloud benchmark rates in integer micro-USD per second.
+# 2027-01-01 metered relay benchmark rates in integer micro-USD per second.
 OFFICIAL_REFERENCES: Dict[str, Dict[str, object]] = {
     "western_seedance": {
-        "label": "Western Seedance APIs ($0.17–$0.23/s avg $0.20/s)",
+        "label": "GenMagic $0.246/s (PoYo $0.253 · WaveSpeed ~$0.342 · fal.ai ~$0.505)",
         "rates_usd_micro": {
-            "480P": micro("0.14"),
-            "720P": micro("0.20"),
+            "480P": micro("0.16"),
+            "720P": micro("0.246"),
         },
-        "source_note": "Western Seedance 720P benchmark averages ~$0.20/s ($0.17–$0.23/s range).",
+        "source_note": "2027-01-01 720P 30s relays: GenMagic $7.38 ($0.246/s), PoYo $7.59 ($0.253/s), WaveSpeedAI ~$10.26, fal.ai ~$15.15 (credits expire 365d).",
     },
     "overseas_cloud": {
-        "label": "Overseas Cloud Video Ref (~$0.12/s 720P)",
+        "label": "Metered Cloud Video Ref (~$0.246/s 720P)",
         "rates_usd_micro": {
-            "480P": micro("0.08"),
-            "720P": micro("0.12"),
-            "1080P": micro("0.20"),
+            "480P": micro("0.12"),
+            "720P": micro("0.246"),
+            "1080P": micro("0.342"),
         },
-        "source_note": "Overseas long-shot cloud API benchmark (480P $0.08/s · 720P $0.12/s · 1080P $0.20/s).",
+        "source_note": "2027-01-01 metered long-shot cloud API benchmark.",
     },
     "pixverse_official": {
         "label": "PixVerse Official 1080P Ref ($0.142/s)",
@@ -139,7 +144,7 @@ OFFICIAL_REFERENCES: Dict[str, Dict[str, object]] = {
 
 
 MODEL_CATALOG: Tuple[ModelRate, ...] = (
-    # Seedance 2.6 — all 5 verified live routes
+    # Seedance 2.6 — verified live routes (2027-01-01)
     ModelRate(
         slug="seedance-2.6-flash-sec",
         name="Seedance 2.6 Flash (Per-Sec)",
@@ -148,15 +153,15 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         media_type="video",
         billing_mode="per_second",
         rates_micro={
-            "480P": micro("0.20"),
-            "720P": micro("0.24"),
+            "480P": micro("0.18"),
+            "720P": micro("0.22"),
         },
         min_duration_s=4,
         max_duration_s=30,
         supports_ref_video=True,
         official_ref_key="western_seedance",
         status_note="Fastest & Stable",
-        notes="480P 0.20 cr/s (~$0.037/s), 720P 0.24 cr/s (~$0.044/s) — saves 75%–80% vs Western APIs ($0.17–$0.23/s); 10 ref imgs + 5 ref vids + 5 audio",
+        notes="480P 0.18 cr/s, 720P 0.22 cr/s (~3.1-3.6m avg); 10 ref imgs + 5 ref vids + 5 audio; best for <15s shots",
     ),
     ModelRate(
         slug="seedance-2.6-flash-run",
@@ -167,14 +172,14 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         billing_mode="per_run",
         rates_micro={
             "480P": micro("3.80"),
-            "720P": micro("6.00"),
+            "720P": micro("5.60"),
         },
         min_duration_s=4,
         max_duration_s=30,
         supports_ref_video=False,
         official_ref_key="western_seedance",
         status_note="Fastest & Stable",
-        notes="No ref video; 480P 3.80 cr (~$0.70) beats Per-Sec at 20–30s; 720P 6.00 cr (~$1.11) beats Per-Sec at 26–30s",
+        notes="No ref video; 480P 3.8 cr ($0.67 USDT) beats Per-Sec at >=22s; 720P 5.6 cr ($0.99 USDT) beats Per-Sec at >=26s",
     ),
     ModelRate(
         slug="seedance-2.6-pro-sec",
@@ -183,28 +188,28 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         model_id="model-392314331259042377",
         media_type="video",
         billing_mode="per_second",
-        rates_micro={"720P": micro("0.66")},
+        rates_micro={"720P": micro("0.58")},
         min_duration_s=10,
         max_duration_s=30,
         supports_ref_video=True,
         official_ref_key="western_seedance",
         status_note="Fastest & Stable",
-        notes="720P 0.66 cr/s (~$0.122/s); 30 ref imgs + 10 ref vids + 10 audio; best Pro route for 10–15s",
+        notes="720P 0.58 cr/s; 30 ref imgs + 10 ref vids + 10 audio; best Pro route for 10-14s or ref-video clips",
     ),
     ModelRate(
-        slug="seedance-2.6-pro-saver",
-        name="Seedance 2.6 Pro Saver (Flat)",
+        slug="seedance-2.6-pro-flat",
+        name="Seedance 2.6 Pro 30s Flat (Stable)",
         family="seedance",
         model_id="model-1797839494588339",
         media_type="video",
         billing_mode="per_run",
-        rates_micro={"720P": micro("10.00")},
+        rates_micro={"720P": micro("8.40")},
         min_duration_s=5,
         max_duration_s=30,
-        supports_ref_video=True,
+        supports_ref_video=False,
         official_ref_key="western_seedance",
-        status_note="Stable · Longer queue",
-        notes="720P 10.00 cr/clip (~$1.85); 30 ref imgs + 10 ref vids + 10 audio; beats Pro Per-Sec at >=16s",
+        status_note="Fastest & Stable",
+        notes="720P 8.4 cr/clip ($1.48 USDT / $1.75 Card Trial); 30 ref imgs + 10 audio (no ref vid); beats Pro Per-Sec at >=15s",
     ),
     ModelRate(
         slug="seedance-2.6-standard-flat",
@@ -213,15 +218,47 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         model_id="model-392326527665961837",
         media_type="video",
         billing_mode="per_run",
-        rates_micro={"720P": micro("16.40")},
+        rates_micro={"720P": micro("12.40")},
         min_duration_s=10,
         max_duration_s=30,
         supports_ref_video=False,
         official_ref_key="western_seedance",
         status_note="Fastest & Stable",
-        notes="Fast flat-rate backup queue (no ref video); Pro Saver (10.00 cr) is cheaper",
+        notes="Backup flat-rate queue (no ref video); Pro 30s Flat (8.4 cr) is cheaper",
     ),
-    # HappyWan — 4 live routes (incl. Promo Flat volatile pool)
+    ModelRate(
+        slug="seedance-2.0-fast-15s",
+        name="Seedance 2.0 Fast 15s Flat (Value)",
+        family="seedance",
+        model_id="model-380964836437125373",
+        media_type="video",
+        billing_mode="per_run",
+        rates_micro={"720P": micro("2.20")},
+        min_duration_s=4,
+        max_duration_s=15,
+        supports_ref_video=False,
+        official_ref_key="western_seedance",
+        status_note="Fastest & Stable",
+        notes="720P 2.2 cr/clip ($0.39 USDT); 9 ref imgs + 3 audio; budget short-clip pool",
+    ),
+    # MAGI 2.5 Promo 1080P
+    ModelRate(
+        slug="magi-2.5-promo-1080p",
+        name="MAGI 2.5 Promo (1080P · 30s Flat)",
+        family="magi",
+        model_id="model-396365914364173362",
+        media_type="video",
+        billing_mode="per_run",
+        rates_micro={"1080P": micro("7.00")},
+        min_duration_s=4,
+        max_duration_s=30,
+        supports_ref_video=True,
+        official_ref_key="overseas_cloud",
+        status_note="Flash pool · May pause",
+        volatile_pool=True,
+        notes="1080P 7.0 cr/clip ($1.24 USDT, avg ~6.3-7.7m); first/last frame + 50 img + 10 ref vid + 10 audio",
+    ),
+    # HappyWan — 4 live routes
     ModelRate(
         slug="happywan-promo-flat",
         name="HappyWan Promo (Flat)",
@@ -230,8 +267,8 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         media_type="video",
         billing_mode="per_run",
         rates_micro={
-            "480P": micro("2.30"),
-            "720P": micro("4.60"),
+            "480P": micro("2.60"),
+            "720P": micro("5.20"),
         },
         min_duration_s=2,
         max_duration_s=45,
@@ -239,7 +276,7 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         official_ref_key="overseas_cloud",
         status_note="Flash pool · May pause",
         volatile_pool=True,
-        notes="2–45s flash promo pool (480P ~$0.43, 720P ~$0.85); no ref video; check /api/public/models before batch jobs",
+        notes="2-45s flash promo pool (no ref video); check /api/public/models before batch jobs",
     ),
     ModelRate(
         slug="happywan-sec",
@@ -249,16 +286,16 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         media_type="video",
         billing_mode="per_second",
         rates_micro={
-            "480P": micro("0.216"),
-            "720P": micro("0.324"),
-            "1080P": micro("0.54"),
+            "480P": micro("0.198"),
+            "720P": micro("0.288"),
+            "1080P": micro("0.522"),
         },
         min_duration_s=10,
         max_duration_s=45,
         supports_ref_video=True,
         official_ref_key="overseas_cloud",
-        status_note="Stable",
-        notes="10–45s continuous shot; up to 50 ref imgs + 10 ref vids + 10 audio",
+        status_note="Fastest & Stable",
+        notes="10-45s continuous shot; up to 50 ref imgs + 10 ref vids + 10 audio",
     ),
     ModelRate(
         slug="happywan-hq-sec",
@@ -268,36 +305,37 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         media_type="video",
         billing_mode="per_second",
         rates_micro={
-            "480P": micro("0.1932"),
-            "720P": micro("0.4186"),
-            "1080P": micro("0.7728"),
+            "480P": micro("0.2184"),
+            "720P": micro("0.4732"),
+            "1080P": micro("0.8736"),
         },
         min_duration_s=5,
         max_duration_s=45,
         supports_ref_video=True,
         official_ref_key="overseas_cloud",
         status_note="Fastest & Stable",
-        notes="5–45s high-concurrency pool; 50 ref imgs + 10 ref vids + 10 audio",
+        notes="5-45s high-concurrency pool; 50 ref imgs + 10 ref vids + 10 audio",
     ),
     ModelRate(
         slug="happywan-flat",
-        name="HappyWan Flat (Image/Text)",
+        name="HappyWan 45s Flat (Stable)",
         family="happywan",
         model_id="model-391156574416556714",
         media_type="video",
         billing_mode="per_run",
         rates_micro={
-            "480P": micro("8.05"),
-            "720P": micro("14.95"),
+            "480P": micro("7.80"),
+            "720P": micro("10.20"),
+            "1080P": micro("12.60"),
         },
         min_duration_s=5,
         max_duration_s=45,
         supports_ref_video=False,
         official_ref_key="overseas_cloud",
-        status_note="Stable · Longer queue",
-        notes="5–45s no ref video; 480P beats HappyWan (Per-Sec) at 38–45s",
+        status_note="Stable",
+        notes="5-45s no ref video; 480P $1.38 / 720P $1.80 / 1080P $2.23 USDT",
     ),
-    # PixVerse V7 (10–60s single shot)
+    # PixVerse V7 (10-60s single shot)
     ModelRate(
         slug="pixverse-v7",
         name="PixVerse V7",
@@ -306,18 +344,18 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         media_type="video",
         billing_mode="per_second",
         rates_micro={
-            "480P": micro("0.1553"),
-            "720P": micro("0.2795"),
-            "1080P": micro("0.4658"),
+            "480P": micro("0.1755"),
+            "720P": micro("0.3159"),
+            "1080P": micro("0.5265"),
         },
         min_duration_s=10,
         max_duration_s=60,
         supports_ref_video=False,
         official_ref_key="pixverse_official",
         status_note="Fastest & Stable",
-        notes="10–60s ultra-long shot; up to 30 ref imgs + 5 audio",
+        notes="10-60s ultra-long shot",
     ),
-    # Kling 4.5 (4–45s)
+    # Kling 4.5 (4-45s)
     ModelRate(
         slug="kling-4.5-sec",
         name="Kling 4.5 (Per-Sec)",
@@ -333,10 +371,28 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         max_duration_s=45,
         supports_ref_video=False,
         official_ref_key=None,
-        status_note="Busy · May retry",
-        notes="4–45s first/last frame control + 9 ref imgs; iterate in 480P (~$0.043/s) -> final 1080P (~$0.126/s)",
+        status_note="Fastest & Stable",
+        notes="4-45s first/last frame control + 9 ref imgs",
     ),
-    # Seedance 2.5 live active route
+    # Seedance 2.5 live routes
+    ModelRate(
+        slug="seedance-2.5-flat",
+        name="Seedance 2.5 30s Flat (Best Value)",
+        family="seedance",
+        model_id="model-383098755454392198",
+        media_type="video",
+        billing_mode="per_run",
+        rates_micro={
+            "480P": micro("6.00"),
+            "720P": micro("8.20"),
+        },
+        min_duration_s=4,
+        max_duration_s=30,
+        supports_ref_video=False,
+        official_ref_key="western_seedance",
+        status_note="Fastest & Stable",
+        notes="4-30s no ref video; 30 ref imgs + 10 audio",
+    ),
     ModelRate(
         slug="seedance-2.5-sec",
         name="Seedance 2.5 (Per-Sec)",
@@ -345,8 +401,8 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         media_type="video",
         billing_mode="per_second",
         rates_micro={
-            "480P": micro("0.42"),
-            "720P": micro("0.70"),
+            "480P": micro("0.38"),
+            "720P": micro("0.64"),
             "1080P": micro("2.16"),
         },
         min_duration_s=10,
@@ -354,7 +410,7 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         supports_ref_video=True,
         official_ref_key="western_seedance",
         status_note="Fastest & Stable",
-        notes="Live 10–30s Seedance 2.5 route incl. 1080P output",
+        notes="Live 10-30s Seedance 2.5 route incl. 1080P output",
     ),
     # Image generation models
     ModelRate(
@@ -372,7 +428,7 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         supports_ref_video=False,
         status_note="Fastest & Stable",
         unit_label="image",
-        notes="Ultra-low-cost keyframes & storyboards (1K ~$0.007, 2K ~$0.011, 4K ~$0.019; 9 ref imgs)",
+        notes="Ultra-low-cost keyframes & storyboards (1K ~$0.007, 2K ~$0.011, 4K ~$0.018)",
     ),
     ModelRate(
         slug="nano-banana-3",
@@ -382,9 +438,9 @@ MODEL_CATALOG: Tuple[ModelRate, ...] = (
         media_type="image",
         billing_mode="per_run",
         rates_micro={
-            "1K": micro("0.345"),
-            "2K": micro("0.46"),
-            "4K": micro("0.69"),
+            "1K": micro("0.39"),
+            "2K": micro("0.52"),
+            "4K": micro("0.78"),
         },
         supports_ref_video=False,
         status_note="Fastest & Stable",
@@ -398,7 +454,8 @@ _MODEL_BY_ID: Dict[str, ModelRate] = {m.model_id: m for m in MODEL_CATALOG}
 _SLUG_ALIASES: Dict[str, str] = {
     "banana-3": "nano-banana-3",
     "yw-image-2.6": "yw-image-2.6-fast",
-    "seedance-2.6-super-deal": "seedance-2.6-pro-saver",
+    "seedance-2.6-super-deal": "seedance-2.6-pro-flat",
+    "seedance-2.6-pro-saver": "seedance-2.6-pro-flat",
     "happywan-special-sec": "happywan-sec",
     "happywan-run": "happywan-flat",
     "pixverse-v7-sec": "pixverse-v7",
@@ -709,9 +766,11 @@ def compare_models(
 _BREAKEVEN_PAIRS: Tuple[Tuple[str, str, str], ...] = (
     ("seedance-2.6-flash-sec", "seedance-2.6-flash-run", "480P"),
     ("seedance-2.6-flash-sec", "seedance-2.6-flash-run", "720P"),
-    ("seedance-2.6-pro-sec", "seedance-2.6-pro-saver", "720P"),
+    ("seedance-2.6-pro-sec", "seedance-2.6-pro-flat", "720P"),
     ("seedance-2.6-pro-sec", "seedance-2.6-standard-flat", "720P"),
     ("happywan-sec", "happywan-flat", "480P"),
+    ("happywan-sec", "happywan-flat", "720P"),
+    ("happywan-sec", "happywan-flat", "1080P"),
 )
 
 

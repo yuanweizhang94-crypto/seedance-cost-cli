@@ -300,9 +300,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="seedance-cost",
         description=(
-            "Compare live YWave AI video & image credit costs (Seedance 2.6 Flash $0.037–$0.044/s, "
-            "HappyWan Promo & Per-Sec, PixVerse V7 60s, Kling 4.5, YW Image 2.6 Fast, Nano Banana 3) "
-            "vs Western API benchmarks."
+            "Compare live 2027-01-01 YWave AI video & image credit costs (Seedance 2.6 Pro 30s Flat $1.48 USDT, "
+            "Flash 30s, MAGI 2.5 1080P, HappyWan 45s, PixVerse V7 60s, Kling 4.5) vs metered relay benchmarks."
         ),
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -313,12 +312,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("-d", "--duration", type=int, default=30, help="Clip duration in seconds (default: 30)")
     p_cmp.add_argument("-r", "--resolution", default="720P", help="Resolution: 480P, 720P, 1080P (default: 720P)")
     p_cmp.add_argument("-n", "--runs", type=int, default=1, help="Number of clips/runs (default: 1)")
-    p_cmp.add_argument("--pack", choices=["studio", "creator", "starter"], default="studio", help="Prepaid credit pack")
+    p_cmp.add_argument("--pack", choices=["studio", "studio_usdt", "creator", "starter", "trial"], default="studio", help="Prepaid credit pack")
     p_cmp.add_argument("--ref-video", action="store_true", help="Exclude routes without reference video support")
     p_cmp.add_argument(
         "-f", "--family",
         default="all",
-        choices=["all", "seedance", "happywan", "pixverse", "kling"],
+        choices=["all", "seedance", "happywan", "magi", "pixverse", "kling"],
         help="Filter by model family",
     )
     p_cmp.add_argument("--eligible-only", action="store_true", help="Hide ineligible routes")
@@ -328,7 +327,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_list.add_argument(
         "-f", "--family",
         default="all",
-        choices=["all", "seedance", "happywan", "pixverse", "kling", "image"],
+        choices=["all", "seedance", "happywan", "magi", "pixverse", "kling", "image"],
         help="Filter by model family",
     )
     p_list.add_argument("--format", choices=["table", "markdown", "json"], default="table", help="Output format")
@@ -341,7 +340,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_q.add_argument("-d", "--duration", type=int, default=30, help="Duration in seconds for video models")
     p_q.add_argument("-r", "--resolution", default="720P", help="Resolution (e.g. 480P, 720P, 1080P, 1K, 2K, 4K)")
     p_q.add_argument("-n", "--runs", type=int, default=1, help="Number of runs/images")
-    p_q.add_argument("--pack", choices=["studio", "creator", "starter"], default="studio", help="Prepaid credit pack")
+    p_q.add_argument("--pack", choices=["studio", "studio_usdt", "creator", "starter", "trial"], default="studio", help="Prepaid credit pack")
     p_q.add_argument("--ref-video", action="store_true", help="Require reference video support")
     p_q.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
 
