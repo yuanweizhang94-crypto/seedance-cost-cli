@@ -1,6 +1,7 @@
 # seedance-cost-cli — Live 2027 AI Video API Cost CLI (Seedance 2.6 · MAGI 2.5 · HappyWan · PixVerse V7 · Kling 4.5)
 
 [![Python >= 3.9](https://img.shields.io/badge/Python-%3E%3D3.9%20%7C%20Zero%20Deps-blue)](https://www.python.org)
+[![Free Web Calculator](https://img.shields.io/badge/Free%20Web%20Calculator-studio.imzyw.com%2Ftools-059669)](https://studio.imzyw.com/tools/seedance-cost-calculator?utm_source=github&utm_medium=readme&utm_campaign=seedance-cost-cli)
 [![Web Studio](https://img.shields.io/badge/Web%20Studio-studio.imzyw.com-10b981)](https://studio.imzyw.com/?utm_source=github&utm_medium=readme&utm_campaign=seedance-cost-cli)
 [![2027 Benchmark](https://img.shields.io/badge/2027%20Benchmark-Save%2076%25--80%25%20vs%20Relays-orange)](https://gpt.imzyw.com/guides/seedance-2-6-api-pricing-2027-genmagic-poyo-fal-ai-vs-ywave.html?utm_source=github&utm_medium=readme&utm_campaign=seedance-cost-cli)
 [![Hosted MCP](https://img.shields.io/badge/Hosted%20MCP-16%20Tools-7c3aed)](https://studio.imzyw.com/api/mcp)
@@ -12,6 +13,9 @@ Zero-dependency Python CLI synced **2027-01-01** directly with live **`https://s
 > ### 🚀 Global Web Studio, 2027 Benchmark & Hosted 16-Tool MCP
 > - 📊 **2027 5-Provider API Pricing Benchmark**: <https://gpt.imzyw.com/guides/seedance-2-6-api-pricing-2027-genmagic-poyo-fal-ai-vs-ywave.html>
 > - 🌍 **Web Studio (No +86 Phone · EN/RU · $5 Trial)**: <https://studio.imzyw.com/?utm_source=github&utm_medium=readme&utm_campaign=seedance-cost-cli>
+> - 🧮 **Interactive Web Cost Calculator (Zero Install · Same-Model vs fal.ai / GenMagic / PoYo / WaveSpeed)**: <https://studio.imzyw.com/tools/seedance-cost-calculator>
+> - 🛠️ **Free Browser AI Video Tools (Prompt Studio · TikTok/Shorts Safe-Zone · SRT Storyboard)**: <https://studio.imzyw.com/tools>
+> - 📋 **2027 Audited Global Pricing Benchmark (Native on studio.imzyw.com)**: <https://studio.imzyw.com/compare/seedance-2-6-pricing>
 > - ⚡ **REST API**: `https://studio.imzyw.com/api/open/v1` · **16-Tool Hosted MCP**: `https://studio.imzyw.com/api/mcp` · **Live 12h Health**: `https://studio.imzyw.com/api/public/models`
 > - 🤖 **24/7 5-Chain USDT Key Delivery (`+5% Bonus Credits`)**: <https://t.me/YWaveStudioBot>
 
