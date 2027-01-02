@@ -19,20 +19,20 @@ Zero-dependency Python CLI synced **2027-01-01** directly with live **`https://s
 > - 📌 **Dedicated Single-Model Flat Pricing Pages**: [Seedance 2.6 30s Flat ($1.48–$1.75)](https://studio.imzyw.com/models/seedance-2-6-30s-flat-rate) · [HappyWan 45s Flat ($1.38–$2.23)](https://studio.imzyw.com/models/happywan-45s-flat-rate) · [Kling 4.5 PAYG](https://studio.imzyw.com/models/kling-4-5-pay-as-you-go) · [MAGI 2.5 1080P ($1.24)](https://studio.imzyw.com/models/magi-2-5-1080p-flat-rate)
 > - 🇨🇳 **China Domestic Portal (CN · ¥10起充 · 一口价与剪映草稿)**: <https://video.imzyw.com/>
 > - ⚡ **REST API**: `https://studio.imzyw.com/api/open/v1` · **16-Tool Hosted MCP**: `https://studio.imzyw.com/api/mcp` · **Live 12h Health**: `https://studio.imzyw.com/api/public/models`
-> - 🤖 **24/7 5-Chain USDT Key Delivery (`+5% Bonus Credits`)**: <https://t.me/YWaveStudioBot>
+> - 🤖 **24/7 10-Chain USDT/USDC Key Delivery (`+5% Bonus Credits`)**: <https://t.me/YWaveStudioBot>
 
 ---
 
 ## Prepaid Credit Packs (Never Expire · Auto-Refund on Failed Jobs)
 
-| Pack | Price (USD) | Card Credits | Card Rate | 5-Chain USDT (+5% Bonus) | Effective USDT Rate |
+| Pack | Price (USD) | Card Credits | Card Rate | 10-Chain USDT/USDC (+5% Bonus) | Effective USDT/USDC Rate |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| **Trial Pack (`trial`)** | `$5` | `24 Credits` | `$0.2083/cr` | `25 Cr + 5%` | `$0.1905/cr` |
-| **Starter Pack (`starter`)** | `$15` | `75 Credits` | `$0.2000/cr` | `78.75 Credits` | `$0.1905/cr` |
+| **Trial Pack (`trial`)** | `$5` | `24 Credits` | `$0.2083/cr` | `25 Credits` | `$0.2000/cr` |
+| **Starter Pack (`starter`)** | `$15` | `75 Credits` | `$0.2000/cr` | `79 Credits` | `$0.1899/cr` |
 | **Creator Pack (`creator`)** | `$39` | `200 Credits` | `$0.1950/cr` | `210 Credits` | `$0.1857/cr` |
 | **Studio Volume (`studio` / `studio_usdt`)** | `$89` | `480 Credits` | `$0.1854/cr` | `504 Credits` | **`$0.1766/cr`** |
 
-**Payments**: Bank Card / Apple Pay via Creem (`studio.imzyw.com`), **5-chain USDT (`+5%` bonus, 0% platform fee: TRC20/BEP20/Arbitrum/Polygon/Solana)**, and Z2U Escrow. Commercial invoices supported (tax borne by buyer).
+**Payments**: Bank Card / Apple Pay via Creem (`studio.imzyw.com`), **10-chain USDT/USDC (`+5%` bonus, 0% platform fee: USDT TRC20/BEP20/Arbitrum/Polygon/Solana + USDC Base/Arbitrum/Polygon/Solana/BEP20)**, and Z2U Escrow. Commercial invoices supported (tax borne by buyer).
 
 > **Honest latency trade-off:** Flat-rate pools execute via an **async batch queue (~3–12 minutes)** — ideal for long shots and batch pipelines, **not** 10-second interactive previews.
 
@@ -102,6 +102,9 @@ python3 -m unittest discover -s tests -v
 
 - 📊 [2027 Seedance 2.6 API Pricing Benchmark (GenMagic / PoYo / fal.ai vs YWave)](https://gpt.imzyw.com/guides/seedance-2-6-api-pricing-2027-genmagic-poyo-fal-ai-vs-ywave.html)
 - 🌍 [YWave Global Studio (`studio.imzyw.com`)](https://studio.imzyw.com/)
+- [ComfyUI Custom Nodes (`ComfyUI-YWave` · Comfy Registry)](https://github.com/yuanweizhang94-crypto/ComfyUI-YWave)
+- [n8n Video Automation Workflows (`ywave-n8n-video-workflows`)](https://github.com/yuanweizhang94-crypto/ywave-n8n-video-workflows)
+- [YWave Studio Kit (`ywave-studio-kit`)](https://github.com/yuanweizhang94-crypto/ywave-studio-kit)
 - [API Starter Kit (`ywave-seedance-api-starter`)](https://github.com/yuanweizhang94-crypto/ywave-seedance-api-starter)
 - [MCP Server for Cursor & Claude (`ywave-ai-video-mcp`)](https://github.com/yuanweizhang94-crypto/ywave-ai-video-mcp)
 - [Interactive Web Cost Calculator](https://yuanweizhang94-crypto.github.io/seedance-2-5-cost-calculator/)

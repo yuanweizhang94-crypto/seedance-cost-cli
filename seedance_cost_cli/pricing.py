@@ -3,7 +3,7 @@
 All credit amounts are stored as exact integer micro-credits where
 ``1_000_000 == 1.00 Credit``. USD equivalents are computed from the selected
 prepaid pack rate (default Studio Volume Pack: ``$89 / 480 Credits ≈ $0.1854/cr``;
-with 5-chain USDT +5% bonus: ``$89 / 504 Credits ≈ $0.1766/cr``).
+with 10-chain USDT/USDC +5% bonus: ``$89 / 504 Credits ≈ $0.1766/cr``).
 
 Synced on 2027-01-01 directly from https://studio.imzyw.com/api/public/models
 (includes live 12-hour success rate, average render time, and stability tags).
