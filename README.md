@@ -12,7 +12,7 @@ Zero-dependency Python CLI synced **2027-01-01** directly with live **`https://s
 
 > ### 🚀 Global Web Studio, 2027 Benchmark & Hosted 16-Tool MCP
 > - 📊 **2027 5-Provider API Pricing Benchmark**: <https://gpt.imzyw.com/guides/seedance-2-6-api-pricing-2027-genmagic-poyo-fal-ai-vs-ywave.html>
-> - 🌍 **Web Studio (No +86 Phone · EN/RU · $5 Trial)**: <https://studio.imzyw.com/?utm_source=github&utm_medium=readme&utm_campaign=seedance-cost-cli>
+> - 🌍 **Web Studio (1-Click Google/GitHub Sign-In · EN/RU · 10-Chain USDT/USDC from $2 +5% & Card from $5)**: <https://studio.imzyw.com/?utm_source=github&utm_medium=readme&utm_campaign=seedance-cost-cli>
 > - 🧮 **Interactive Web Cost Calculator (Zero Install · Same-Model vs fal.ai / GenMagic / PoYo / WaveSpeed)**: <https://studio.imzyw.com/tools/seedance-cost-calculator>
 > - 🛠️ **Free Browser AI Video Tools (Prompt Studio · TikTok/Shorts Safe-Zone · SRT Storyboard)**: <https://studio.imzyw.com/tools>
 > - 📋 **2027 Audited Global Pricing Benchmark (Native on studio.imzyw.com)**: <https://studio.imzyw.com/compare/seedance-2-6-pricing>

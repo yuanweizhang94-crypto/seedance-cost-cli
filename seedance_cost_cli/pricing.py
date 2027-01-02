@@ -30,7 +30,7 @@ Z2U_ESCROW_URL = "https://www.z2u.com/shop/ywshop"
 WEB_CALC_URL = "https://yuanweizhang94-crypto.github.io/seedance-2-5-cost-calculator/"
 STARTER_REPO_URL = "https://github.com/yuanweizhang94-crypto/ywave-seedance-api-starter"
 
-# Prepaid Credit Packs (never expire, no +86 phone, no monthly subscription, failed jobs 100% auto-refunded).
+# Prepaid Credit Packs (never expire, 1-click Google/GitHub sign-in, no monthly subscription, failed jobs 100% auto-refunded).
 PACKS: Dict[str, Dict[str, object]] = {
     "trial": {"label": "$5 Trial Pack ($5 / 24 cr Card via Creem)", "price_usd": 5, "credits": 24, "usd_per_credit_micro": 208_333},
     "starter": {"label": "Starter Pack ($15 / 75 cr)", "price_usd": 15, "credits": 75, "usd_per_credit_micro": 200_000},
